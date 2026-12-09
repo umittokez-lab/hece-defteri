@@ -1,0 +1,8 @@
+{
+  "appId": "com.aile.hecedefteri",
+  "appName": "Hece Defteri",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#9fdcff"
+  }
+}
