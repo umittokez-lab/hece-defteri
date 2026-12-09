@@ -1,0 +1,62 @@
+name: APK oluştur
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Paketleri yükle
+        run: npm install
+
+      - name: Android projesini oluştur
+        run: |
+          npx cap add android
+          cp -r android-icons/* android/app/src/main/res/
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          npx cap sync android
+
+      - name: Sabit imza anahtarını yerleştir
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
+      - name: APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../HeceDefteri.apk
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeceDefteri-apk
+          path: HeceDefteri.apk
+
+      - name: Sürüm olarak yayımla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Hece Defteri v${{ github.run_number }}
+          files: HeceDefteri.apk
